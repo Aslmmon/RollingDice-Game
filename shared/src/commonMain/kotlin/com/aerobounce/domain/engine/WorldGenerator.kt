@@ -8,25 +8,26 @@ object WorldGenerator {
 
     fun createInitialPlatforms(screenWidth: Float = 360f, screenHeight: Float = 640f): List<Platform> {
         val list = mutableListOf<Platform>()
-        // Base ground platform
+        // Base starting platform - centered
+        val baseWidth = (screenWidth * 0.45f).coerceIn(120f, 180f)
         list.add(
             Platform(
                 id = "p_base",
-                x = (screenWidth - 120f) / 2f,
-                y = screenHeight - 60f,
-                width = 120f,
-                height = 16f,
+                x = (screenWidth - baseWidth) / 2f,
+                y = screenHeight - 70f,
+                width = baseWidth,
+                height = 18f,
                 type = PlatformType.STATIC_NEUTRAL
             )
         )
 
-        var currentY = screenHeight - 140f
+        var currentY = screenHeight - 150f
         var index = 1
         while (currentY > -screenHeight) {
             val type = rollPlatformType()
-            val width = if (type == PlatformType.SHATTERING_GLASS) 80f else 90f
-            val x = Random.nextFloat() * (screenWidth - width).coerceAtLeast(10f)
-            val moveSpeed = if (type == PlatformType.MOVING_CLOUD) 60f else 0f
+            val width = if (type == PlatformType.SHATTERING_GLASS) 85f else 105f
+            val x = Random.nextFloat() * (screenWidth - width - 20f).coerceAtLeast(10f) + 10f
+            val moveSpeed = if (type == PlatformType.MOVING_CLOUD) 75f else 0f
 
             list.add(
                 Platform(
@@ -34,26 +35,26 @@ object WorldGenerator {
                     x = x,
                     y = currentY,
                     width = width,
-                    height = 16f,
+                    height = 18f,
                     type = type,
                     moveSpeed = moveSpeed
                 )
             )
-            currentY -= Random.nextFloat() * 40f + 70f
+            currentY -= Random.nextFloat() * 45f + 75f
             index++
         }
         return list
     }
 
-    fun generateNewPlatform(id: String, x: Float, y: Float): Platform {
+    fun generateNewPlatform(id: String, x: Float, y: Float, platformWidth: Float = 105f): Platform {
         val type = rollPlatformType()
-        val moveSpeed = if (type == PlatformType.MOVING_CLOUD) 60f else 0f
+        val moveSpeed = if (type == PlatformType.MOVING_CLOUD) 75f else 0f
         return Platform(
             id = id,
             x = x,
             y = y,
-            width = 90f,
-            height = 16f,
+            width = platformWidth,
+            height = 18f,
             type = type,
             moveSpeed = moveSpeed
         )

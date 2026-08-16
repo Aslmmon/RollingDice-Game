@@ -12,10 +12,12 @@ import kotlin.random.Random
 
 object PhysicsEngine {
 
-    const val GRAVITY = 980f             // dp/s^2
-    const val JUMP_IMPULSE = -650f       // dp/s
-    const val SUPER_BOUNCE_IMPULSE = -920f// dp/s
-    const val PENALTY_IMPULSE = -350f     // dp/s
+    // --- SPEED & PHYSICS TUNING CONSTANTS ---
+    const val TILT_STEERING_SPEED = 500f   // Horizontal speed multiplier (Lower = Slower, Higher = Faster)
+    const val JUMP_IMPULSE = -680f         // Standard jump height velocity
+    const val SUPER_BOUNCE_IMPULSE = -950f // Super-bounce matching color jump height
+    const val PENALTY_IMPULSE = -350f       // Wrong color penalty jump height
+    const val GRAVITY = 980f               // Downward gravitational acceleration (dp/s^2)
     const val CAMERA_UPPER_THRESHOLD = 0.45f
 
     fun step(
@@ -30,17 +32,20 @@ object PhysicsEngine {
 
         var player = state.player
 
-        // 1. Apply Horizontal Steering (Tilt or Drag velocity)
-        val vx = if (tiltX != 0f) tiltX * 420f else player.vx
+        // 1. Apply Horizontal Steering (Controlled by TILT_STEERING_SPEED)
+        var vx = if (tiltX != 0f) tiltX * TILT_STEERING_SPEED else player.vx
         val nvy = player.vy + GRAVITY * dt
         var nx = player.x + vx * dt
         var ny = player.y + nvy * dt
 
-        // 2. Horizontal Screen Wrapping
-        if (nx < -player.width / 2f) {
-            nx = screenWidth - player.width / 2f
-        } else if (nx > screenWidth - player.width / 2f) {
-            nx = -player.width / 2f
+        // 2. Solid Wall Collision (Left & Right Screen Boundaries)
+        val maxX = (screenWidth - player.width).coerceAtLeast(0f)
+        if (nx <= 0f) {
+            nx = 0f
+            vx = -vx * 0.4f // Elastic wall bounce off left wall
+        } else if (nx >= maxX) {
+            nx = maxX
+            vx = -vx * 0.4f // Elastic wall bounce off right wall
         }
 
         player = player.copy(x = nx, y = ny, vx = vx, vy = nvy)
@@ -48,11 +53,11 @@ object PhysicsEngine {
         // 3. Platform Collision & Super Bounce Shockwave Particle Resolution
         var updatedPlatforms = state.platforms.toMutableList()
         val newParticles = state.superBounceParticles.mapNotNull { p ->
-            if (p.radius < p.maxRadius) p.copy(radius = p.radius + 120f * dt, alpha = (p.alpha - 2f * dt).coerceAtLeast(0f)) else null
+            if (p.radius < p.maxRadius) p.copy(radius = p.radius + 140f * dt, alpha = (p.alpha - 2.5f * dt).coerceAtLeast(0f)) else null
         }.toMutableList()
 
         val newTexts = state.floatingTexts.mapNotNull { t ->
-            if (t.alpha > 0.1f) t.copy(y = t.y - 40f * dt, alpha = t.alpha - 1.5f * dt) else null
+            if (t.alpha > 0.1f) t.copy(y = t.y - 50f * dt, alpha = t.alpha - 1.8f * dt) else null
         }.toMutableList()
 
         var combo = player.comboMultiplier
@@ -80,7 +85,6 @@ object PhysicsEngine {
                                 combo += 1
                                 player = player.copy(vy = SUPER_BOUNCE_IMPULSE, comboMultiplier = combo)
 
-                                // Trigger Shockwave Ring Particle & Screen Shake!
                                 val colorHex = if (player.polarity == Polarity.CYAN) "#00F0FF" else "#FFB300"
                                 newParticles.add(
                                     SuperBounceParticle(
@@ -98,7 +102,7 @@ object PhysicsEngine {
                                         y = p.y - 20f
                                     )
                                 )
-                                screenShake = 8f
+                                screenShake = 10f
                             } else {
                                 combo = 1
                                 player = player.copy(vy = PENALTY_IMPULSE, comboMultiplier = 1)
@@ -191,7 +195,7 @@ object PhysicsEngine {
 
     fun setPlayerHorizontalTarget(state: GameState, targetX: Float): GameState {
         val dx = targetX - state.player.x
-        val vx = (dx * 8f).coerceIn(-400f, 400f)
+        val vx = (dx * 10f).coerceIn(-500f, 500f)
         return state.copy(player = state.player.copy(vx = vx, x = targetX))
     }
 }

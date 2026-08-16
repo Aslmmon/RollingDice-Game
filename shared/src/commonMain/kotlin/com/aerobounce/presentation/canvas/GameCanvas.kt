@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +42,7 @@ fun GameCanvas(
     modifier: Modifier = Modifier
 ) {
     val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current.density
 
     Canvas(
         modifier = modifier
@@ -53,19 +55,21 @@ fun GameCanvas(
             }
             .pointerInput(Unit) {
                 detectDragGestures { change, _ ->
-                    onDragMove(change.position.x)
+                    onDragMove(change.position.x / density)
                 }
             }
     ) {
         val shakeX = if (state.screenShakeOffset > 0.1f) (Random.nextFloat() - 0.5f) * state.screenShakeOffset else 0f
 
         withTransform({
+            // Scale DP physics units to full physical pixel resolution of the display!
+            scale(density, density, pivot = Offset.Zero)
             translate(left = shakeX, top = 0f)
         }) {
             // 1. Draw Cyber Grid
             drawCyberGrid()
 
-            // 2. Draw Platforms
+            // 2. Draw Platforms (spanning full screen DP length and width)
             state.platforms.forEach { platform ->
                 drawPlatform(platform)
             }
@@ -77,7 +81,7 @@ fun GameCanvas(
                     color = ringColor.copy(alpha = particle.alpha),
                     radius = particle.radius,
                     center = Offset(particle.x, particle.y),
-                    style = Stroke(width = 4f)
+                    style = Stroke(width = 3f)
                 )
             }
 
@@ -89,7 +93,7 @@ fun GameCanvas(
                 val textLayoutResult = textMeasurer.measure(
                     text = ft.text,
                     style = TextStyle(
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         fontWeight = FontWeight.Black,
                         color = MagmaAmber.copy(alpha = ft.alpha)
                     )
@@ -105,8 +109,8 @@ fun GameCanvas(
 
 private fun DrawScope.drawCyberGrid() {
     val gridSpacing = 40f
-    val cols = (size.width / gridSpacing).toInt()
-    val rows = (size.height / gridSpacing).toInt()
+    val cols = (size.width / gridSpacing).toInt() + 1
+    val rows = (size.height / gridSpacing).toInt() + 1
 
     for (i in 0..cols) {
         drawLine(

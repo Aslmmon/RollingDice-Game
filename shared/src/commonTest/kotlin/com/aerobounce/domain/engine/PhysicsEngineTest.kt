@@ -34,8 +34,8 @@ class PhysicsEngineTest {
         )
         val playerFalling = Player(
             x = 110f,
-            y = 295f - 44f, // Feet just above platform top edge
-            vy = 100f,      // Falling downward
+            y = 295f - 44f,
+            vy = 100f,
             polarity = Polarity.CYAN
         )
         val state = GameState(
@@ -45,7 +45,6 @@ class PhysicsEngineTest {
 
         val bouncedState = PhysicsEngine.step(state, dt = 1f / 60f)
 
-        // Super bounce impulse should be applied
         assertEquals(PhysicsEngine.SUPER_BOUNCE_IMPULSE, bouncedState.player.vy)
         assertEquals(2, bouncedState.player.comboMultiplier)
     }
@@ -75,6 +74,28 @@ class PhysicsEngineTest {
 
         assertEquals(PhysicsEngine.PENALTY_IMPULSE, penaltyState.player.vy)
         assertTrue(penaltyState.platforms.first { it.id == "p_cyan" }.isCracked)
+    }
+
+    @Test
+    fun testLeftWallCollisionClampsAndBouncesVelocity() {
+        val playerAtLeftWall = Player(x = -10f, vx = -500f, width = 32f)
+        val state = GameState(player = playerAtLeftWall)
+
+        val nextState = PhysicsEngine.step(state, dt = 1f / 60f, screenWidth = 360f, screenHeight = 640f)
+
+        assertEquals(0f, nextState.player.x)
+        assertTrue(nextState.player.vx > 0f) // Velocity bounced back positive!
+    }
+
+    @Test
+    fun testRightWallCollisionClampsAndBouncesVelocity() {
+        val playerAtRightWall = Player(x = 340f, vx = 500f, width = 32f)
+        val state = GameState(player = playerAtRightWall)
+
+        val nextState = PhysicsEngine.step(state, dt = 1f / 60f, screenWidth = 360f, screenHeight = 640f)
+
+        assertEquals(328f, nextState.player.x) // 360 - 32 = 328
+        assertTrue(nextState.player.vx < 0f) // Velocity bounced back negative!
     }
 
     @Test

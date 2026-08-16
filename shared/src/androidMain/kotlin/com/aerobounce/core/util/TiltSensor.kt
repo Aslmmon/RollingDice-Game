@@ -30,8 +30,8 @@ actual class TiltSensor(private val context: Context) : SensorEventListener {
     override fun onSensorChanged(event: SensorEvent?) {
         if (event?.sensor?.type == Sensor.TYPE_ACCELEROMETER) {
             val rawX = event.values[0]
-            // Normalized tilt value between -1.0 and +1.0
-            val normalizedTilt = (-rawX / 5.0f).coerceIn(-1.0f, 1.0f)
+            // High sensitivity normalized tilt (-1.0 to +1.0)
+            val normalizedTilt = (-rawX / 2.2f).coerceIn(-1.0f, 1.0f)
             _tiltXFlow.value = normalizedTilt
         }
     }
