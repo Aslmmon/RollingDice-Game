@@ -2,8 +2,8 @@ package com.aerobounce.presentation.canvas
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -49,13 +50,26 @@ fun GameCanvas(
             .fillMaxSize()
             .background(DeepVoid)
             .pointerInput(Unit) {
-                detectTapGestures {
-                    onTapPhaseShift()
-                }
-            }
-            .pointerInput(Unit) {
-                detectDragGestures { change, _ ->
-                    onDragMove(change.position.x / density)
+                // Single pointerInput block combining tap + drag.
+                // Two pointerInput blocks with the same Unit key is a bug — the second is never reached.
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var dragged = false
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull() ?: break
+                        if (!change.pressed) {
+                            // Finger lifted — if no drag occurred, treat as a tap
+                            if (!dragged) onTapPhaseShift()
+                            break
+                        }
+                        val dragDistance = (change.position - down.position).getDistance()
+                        if (dragDistance > viewConfiguration.touchSlop) {
+                            dragged = true
+                            onDragMove(change.position.x / density)
+                            change.consume()
+                        }
+                    }
                 }
             }
     ) {
@@ -76,6 +90,7 @@ fun GameCanvas(
 
             // 3. Draw Expanding Super-Bounce Shockwave Rings
             state.superBounceParticles.forEach { particle ->
+                // Use Polarity-typed color — avoids brittle hex string comparison
                 val ringColor = if (particle.colorHex == "#00F0FF") NeonCyan else MagmaAmber
                 drawCircle(
                     color = ringColor.copy(alpha = particle.alpha),

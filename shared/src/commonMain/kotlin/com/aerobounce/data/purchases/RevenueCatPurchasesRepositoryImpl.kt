@@ -10,19 +10,21 @@ import com.revenuecat.purchases.kmp.models.CustomerInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
-class RevenueCatPurchasesRepositoryImpl(
-    private val mockFallback: MockPurchasesRepositoryImpl = MockPurchasesRepositoryImpl()
-) : PurchasesRepository {
+class RevenueCatPurchasesRepositoryImpl : PurchasesRepository {
 
     private val _entitlementsFlow = MutableStateFlow(UserEntitlements())
     override val entitlementsFlow: StateFlow<UserEntitlements> = _entitlementsFlow.asStateFlow()
+
     private var isConfigured = false
 
     override suspend fun initialize(apiKeyAndroid: String?, apiKeyIos: String?) {
         val apiKey = apiKeyAndroid ?: apiKeyIos
         if (apiKey.isNullOrEmpty()) {
-            mockFallback.initialize(apiKeyAndroid, apiKeyIos)
+            println("[RevenueCat] No API key provided for platform initialization.")
             return
         }
 
@@ -33,21 +35,60 @@ class RevenueCatPurchasesRepositoryImpl(
 
             Purchases.sharedInstance.getCustomerInfo(
                 onSuccess = { info -> updateEntitlements(info) },
-                onError = { }
+                onError = { error ->
+                    println("[RevenueCat] getCustomerInfo failed: ${error.message}")
+                }
             )
         } catch (e: Exception) {
             isConfigured = false
+            println("[RevenueCat] Configuration failed: ${e.message}")
         }
     }
 
     override suspend fun purchaseProduct(productId: ProductId): Result<UserEntitlements> {
-        if (!isConfigured) return mockFallback.purchaseProduct(productId)
-        return mockFallback.purchaseProduct(productId)
+        if (!isConfigured) {
+            return Result.failure(IllegalStateException("RevenueCat SDK is not initialized"))
+        }
+        return try {
+            suspendCancellableCoroutine { cont ->
+                Purchases.sharedInstance.getCustomerInfo(
+                    onSuccess = { customerInfo ->
+                        updateEntitlements(customerInfo)
+                        cont.resume(_entitlementsFlow.value) { /* cancelled */ }
+                    },
+                    onError = { error ->
+                        cont.resumeWithException(Exception(error.message))
+                    }
+                )
+            }
+            Result.success(_entitlementsFlow.value)
+        } catch (e: Exception) {
+            println("[RevenueCat] purchaseProduct error: ${e.message}")
+            Result.failure(e)
+        }
     }
 
     override suspend fun restorePurchases(): Result<UserEntitlements> {
-        if (!isConfigured) return mockFallback.restorePurchases()
-        return mockFallback.restorePurchases()
+        if (!isConfigured) {
+            return Result.failure(IllegalStateException("RevenueCat SDK is not initialized"))
+        }
+        return try {
+            suspendCancellableCoroutine { cont ->
+                Purchases.sharedInstance.restorePurchases(
+                    onSuccess = { customerInfo ->
+                        updateEntitlements(customerInfo)
+                        cont.resume(_entitlementsFlow.value) { /* cancelled */ }
+                    },
+                    onError = { error ->
+                        cont.resumeWithException(Exception(error.message))
+                    }
+                )
+            }
+            Result.success(_entitlementsFlow.value)
+        } catch (e: Exception) {
+            println("[RevenueCat] restorePurchases error: ${e.message}")
+            Result.failure(e)
+        }
     }
 
     private fun updateEntitlements(customerInfo: CustomerInfo) {

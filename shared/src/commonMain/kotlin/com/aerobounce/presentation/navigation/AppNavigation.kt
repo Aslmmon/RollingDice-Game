@@ -7,43 +7,42 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import com.aerobounce.data.purchases.MockPurchasesRepositoryImpl
-import com.aerobounce.domain.engine.WorldGenerator
 import com.aerobounce.domain.model.AvatarSkin
-import com.aerobounce.domain.model.GameState
-import com.aerobounce.domain.model.Player
+import com.aerobounce.domain.repository.GameStateRepository
 import com.aerobounce.domain.repository.PurchasesRepository
 import com.aerobounce.presentation.game.GameScreen
 import com.aerobounce.presentation.skin_locker.AvatarSkinLockerScreen
 import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 sealed interface Screen {
     data object SkinLocker : Screen
-    data class Gameplay(val state: GameState) : Screen
+    data object Gameplay : Screen
 }
 
+/**
+ * Root navigation composable.
+ *
+ * Dependencies injected via Koin ([koinInject]).
+ */
 @Composable
 fun AppNavigation(
-    purchasesRepository: PurchasesRepository = remember { MockPurchasesRepositoryImpl() }
+    purchasesRepository: PurchasesRepository = koinInject(),
+    gameStateRepository: GameStateRepository = koinInject(),
 ) {
     var currentScreen by remember { mutableStateOf<Screen>(Screen.SkinLocker) }
     var selectedSkin by remember { mutableStateOf(AvatarSkin.NEON_RUNNER) }
     val entitlements by purchasesRepository.entitlementsFlow.collectAsState()
     val scope = rememberCoroutineScope()
 
-    when (val screen = currentScreen) {
-        is Screen.SkinLocker -> {
+    when (currentScreen) {
+        Screen.SkinLocker -> {
             AvatarSkinLockerScreen(
                 entitlements = entitlements,
                 selectedSkin = selectedSkin,
                 onSelectSkin = { skin -> selectedSkin = skin },
                 onStartGame = {
-                    val initialPlatforms = WorldGenerator.createInitialPlatforms()
-                    val initialState = GameState(
-                        player = Player(skin = selectedSkin),
-                        platforms = initialPlatforms
-                    )
-                    currentScreen = Screen.Gameplay(initialState)
+                    currentScreen = Screen.Gameplay
                 },
                 onPurchaseProduct = { product ->
                     scope.launch { purchasesRepository.purchaseProduct(product) }
@@ -54,13 +53,12 @@ fun AppNavigation(
             )
         }
 
-        is Screen.Gameplay -> {
+        Screen.Gameplay -> {
             GameScreen(
-                initialState = screen.state,
-                entitlements = entitlements,
+                selectedSkin = selectedSkin,
                 onNavigateLocker = {
                     currentScreen = Screen.SkinLocker
-                }
+                },
             )
         }
     }

@@ -14,8 +14,22 @@
 
 # Uncomment this to preserve the line number information for
 # debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+-keepattributes SourceFile,LineNumberTable
 
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# ---- RevenueCat ----
+# Required: RevenueCat uses reflection for entitlement mapping
+-keep class com.revenuecat.** { *; }
+-dontwarn com.revenuecat.**
+
+# ---- kotlinx.serialization ----
+# Required for all @Serializable domain models (GameState, Player, Platform, etc.)
+-keep @kotlinx.serialization.Serializable class com.aerobounce.domain.model.** { *; }
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
+
+# ---- Kotlin Metadata ----
+-keepattributes RuntimeVisibleAnnotations, AnnotationDefault
+-keep class kotlin.Metadata { *; }

@@ -32,10 +32,13 @@ class PhysicsEngineTest {
             height = 16f,
             type = PlatformType.CYAN_PHASE
         )
+        val playerHeight = 44f
+        // Position player so feet are just above the platform (299f) with downward velocity.
+        // After one step at dt=1/60: feetPrev=299f <= p.y+4=304f AND feetCurr > p.y=300f ✓
         val playerFalling = Player(
             x = 110f,
-            y = 295f - 44f,
-            vy = 100f,
+            y = 300f - playerHeight - 1f,  // feet at 299f — 1px above platform top
+            vy = 200f,                       // fast enough to cross 1f gap in one step
             polarity = Polarity.CYAN
         )
         val state = GameState(
@@ -59,10 +62,12 @@ class PhysicsEngineTest {
             height = 16f,
             type = PlatformType.CYAN_PHASE
         )
+        val playerHeight = 44f
+        // Position player so feet are just above the platform (299f) with downward velocity.
         val playerAmber = Player(
             x = 110f,
-            y = 295f - 44f,
-            vy = 100f,
+            y = 300f - playerHeight - 1f,  // feet at 299f — 1px above platform top
+            vy = 200f,                       // fast enough to cross the gap in one step
             polarity = Polarity.AMBER
         )
         val state = GameState(

@@ -164,12 +164,9 @@ object PhysicsEngine {
         val isCeilingReached = !hasVipPass && currentAltitude >= 2500f
         val isGameOver = player.y > screenHeight + 60f || isCeilingReached
 
-        val currentBiome = when {
-            currentAltitude >= 2500f -> AtmosphericBiome.STRATOSPHERE_REALM
-            currentAltitude >= 1200f -> AtmosphericBiome.GLITCH_STORM
-            currentAltitude >= 500f -> AtmosphericBiome.SOLAR_FLARE
-            else -> AtmosphericBiome.CYBER_VOID
-        }
+        // AtmosphericBiome.forAltitude() is the single source of truth for biome thresholds.
+        // Do NOT inline altitude literals here — update AtmosphericBiome.minAltitude instead.
+        val currentBiome = AtmosphericBiome.forAltitude(currentAltitude)
 
         val newHighest = maxOf(state.highestAltitude, currentAltitude)
 
