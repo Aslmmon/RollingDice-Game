@@ -1,91 +1,86 @@
-# 🎲 Dungeon Dice: Tactical Roguelike (KMP)
+# 🚀 Aero Bounce: Neon Ascent (KMP)
 > **RevenueCat Ship-a-thon 2026 Edition**  
-> *A fast-paced, turn-based roguelike RPG built with Kotlin Multiplatform & Compose Multiplatform for Android and iOS.*
+> *A high-octane 2D color-polarity endless jumper built with Kotlin Multiplatform & Compose Multiplatform Canvas for Android and iOS.*
 
 ---
 
 ## 🏆 Project Overview
 
-**Dungeon Dice** is a high-octane tactical roguelike RPG designed for 3-to-6 minute mobile sessions. Players roll a pool of physical dice, lock values, assign dice into modular equipment cards, trigger elemental chain synergies, and defeat dungeon bosses across procedurally generated runs.
+**Aero Bounce: Neon Ascent** is a fast-paced color-polarity endless jumper engineered for 3-to-5 minute mobile sessions. Players control an ascending runner, dragging horizontally to steer and tapping anywhere on screen to shift energy phase between **Neon Cyan** and **Magma Amber**.
 
-Built using **Kotlin Multiplatform (KMP)** and **Compose Multiplatform (CMP)**, 100% of the game engine, domain logic, and UI code is shared across Android and iOS.
+* **Super-Bounce Mechanics:** Bouncing on a platform matching the player's active color phase triggers a **2x Super-Bounce** ($v_{\text{super}} = -920\,\text{dp/s}$) and increments the Combo Multiplier.
+* **Phase Mismatch Penalty:** Landing on the wrong color cracks the platform and halves jump height.
+* **Atmospheric Biome Shifts:** Ascending past altitude milestones (500m ➔ 1,200m ➔ 2,500m) shifts the visual theme from Cyber Void to Solar Flare, Glitch Storm, and Stratosphere Realm with moving platforms and crumbling glass.
+
+Built using **Kotlin Multiplatform (KMP)** and **Compose Multiplatform (CMP) DrawScope Canvas**, 100% of the 2D physics engine, world generator, domain logic, and UI rendering code is shared across Android and iOS.
 
 ---
 
-## 💎 Monetization & RevenueCat Integration
+## 💎 RevenueCat Monetization Strategy
 
-Engineered for the RevenueCat Ship-a-thon, **Dungeon Dice** integrates the official `com.revenuecat.purchases:purchases-kmp-core:3.5.0` and `purchases-kmp-ui:3.5.0` SDKs with a dual-mode repository structure:
+Engineered for the RevenueCat Ship-a-thon 2026, **Aero Bounce** integrates the official `com.revenuecat.purchases:purchases-kmp-core:3.5.0` and `purchases-kmp-ui:3.5.0` SDKs with a dual-mode repository structure:
 
-| Tier / Offering | Product ID | Pricing | User Value Proposition |
+| Tier / Offering | Product ID | Pricing | Value Proposition |
 | :--- | :--- | :--- | :--- |
-| **Free Tier** | N/A | Free | • **Warrior** Hero Class<br>• Act 1 & Act 2 Dungeons<br>• 1 Daily Free Revive |
-| **Adventurer Pass** | `sub_adventurer_pass_monthly`<br>`sub_adventurer_pass_yearly` | $2.99 / mo<br>$19.99 / yr | • Unlocks **Mage** & **Rogue** Hero Classes<br>• Access to **Endless Abyss Mode** (Infinite floors)<br>• Double Gold drops per run |
-| **Full Game Unlock** | `iap_full_game_lifetime` | $9.99 (Lifetime) | • Permanent lifetime unlock for all current & future heroes<br>• Offline endless mode |
-| **Lucky Clover Pack** | `consumable_reroll_pack_10` | $0.99 (10-Pack) | • 10 mid-battle dice reroll tokens |
+| **Free Core Tier** | N/A | Free | • Standard Runner Avatar<br>• Normal Mode (Ascend up to 2,500m ceiling)<br>• 1 Free Daily Revive |
+| **Aero VIP Club** | `sub_aero_pass_monthly`<br>`sub_aero_pass_yearly` | $2.99 / mo<br>$19.99 / yr | • **Endless Sky Realm** (Infinite height climbing)<br>• **Double Energy Shards** (In-game currency multiplier)<br>• **All Biomes & Soundtracks Unlocked**<br>• Exclusive Cyber-Phoenix & Plasma Drake Skins |
+| **Full Arcade Pass** | `iap_lifetime_arcade_pass` | $9.99 (Lifetime) | • Unlocks all current & future character skins<br>• Permanent 1x auto-shield per run |
+| **Emergency Wing Boost** | `consumable_revive_pack_5` | $0.99 (5-Pack) | • 5 instant supersonic rocket boosts upon falling |
 
-> 🛠️ **Dual-Mode Purchasing Architecture:** Includes a seamless `MockPurchasesRepositoryImpl` fallback mode so that paywalls, hero class unlocks, and subscriptions can be tested and demonstrated locally without needing active store sandbox credentials or live API keys!
-
----
-
-## ⚔️ Game Mechanics & Heroes
-
-### Core Combat Loop
-1. **Roll Phase:** Roll $N$ dice at turn start (default 3, up to 6 with relics).
-2. **Lock & Reroll:** Lock selected dice and use 1 free turn reroll (or consume Lucky Clover tokens for extra rerolls).
-3. **Slot Assignment:** Assign dice to equipment cards (Sword, Shield, Heavy Hammer, Fireball, Poison Daggers, Frost Barrier, Smoke Bomb).
-4. **Execution & Enemy Intent:** Tap **End Turn** to resolve attacks, tick status effects (Poison, Burn, Freeze, Stun), and respond to telegraphed enemy intents.
-
-### Hero Classes
-* **Warrior (Free):** 30 HP. High physical defense and brute force damage scaling.
-* **Mage (VIP):** 22 HP. Elemental combos (*Fireball* ignores armor; *Frost Barrier* freezes enemies).
-* **Rogue (VIP):** 24 HP. High reroll mobility (*Twin Daggers* apply Poison; *Smoke Bomb* grants 100% dodge on exact 6s).
+> 🛠️ **Dual-Mode Purchasing Architecture:** Includes a seamless `MockPurchasesRepositoryImpl` fallback mode so that paywalls, skin lockers, and subscriptions can be demonstrated and tested locally without needing active store sandbox credentials or live API keys!
 
 ---
 
-## 🎨 Design System: Dark Gothic Neo-Brutalist
+## ⚔️ Game Mechanics & Controls
 
-* **Color Palette:** Deep Charcoal `#121214`, Gold `#F59E0B`, Arcane Violet `#8B5CF6`, Blood Red `#EF4444`, Mana Cyan `#06B6D4`.
-* **Micro-Interactions:** Interactive 3D `DiceView` with spring bounce physics animations (`spring(dampingRatio = 0.55f)`), `AnimatedHealthBar` with blue shield overlays, and telegraphed `IntentBadge` badges.
+* **Horizontal Steering:** Touch Drag across the screen to steer the avatar horizontally (with screen wrapping from left-to-right and right-to-left).
+* **Phase Shift:** Single-Tap anywhere on screen to toggle color polarity between **Cyan** and **Amber**.
+* **Platform Matrix:**
+  * **Static Neutral (Green):** Standard bounce ($v_{\text{jump}} = -650\,\text{dp/s}$).
+  * **Cyan Phase:** High super-bounce for Cyan; cracks for Amber.
+  * **Amber Phase:** High super-bounce for Amber; cracks for Cyan.
+  * **Moving Cloud:** Translates horizontally ($x(t) = x_0 + v \cdot t$).
+  * **Shattering Glass:** Breaks on 1st contact ($v_y = 0$, player falls through).
+
+---
+
+## 🎨 Design System: Cyberpunk Neon
+
+* **Palette:** Deep Void `#0B0B10`, Neon Cyan `#00F0FF`, Magma Amber `#FFB300`, Plasma Purple `#A855F7`, Laser Pink `#EC4899`.
+* **Micro-Interactions:** Custom Compose `Canvas` rendering with trailing jetpack glow particles, glowing platform borders, animated HUD altitude counters, and camera scroll transitions.
 
 ---
 
 ## 🏗️ Architecture & Project Structure
 
-Follows strict **Clean Architecture + MVI (Model-View-Intent)** principles with unidirectional data flow:
+Follows strict **Clean Architecture + MVI (Model-View-Intent)** with a fixed-step 2D physics engine ($1/60\text{s}$ tick loop):
 
 ```text
-shared/src/commonMain/kotlin/com/dungeondice/
+shared/src/commonMain/kotlin/com/aerobounce/
 ├── core/
-│   ├── theme/             # Gothic Neo-Brutalist Design Tokens (Colors, Typography, Shapes)
-│   └── util/              # Extensions & Haptics / Audio Bridges
-├── domain/                # PURE KOTLIN BUSINESS LOGIC (Zero Android / UI imports)
-│   ├── model/             # Hero, Enemy, Die, Equipment, StatusEffect, Entitlement, RunState
-│   ├── engine/            # DiceCombatEngine, EnemyAIEngine
-│   └── repository/        # PurchasesRepository, GameRepository interfaces
-├── data/                  # DATA IMPLEMENTATIONS
-│   ├── local/             # GameStateDataSource (MultiplatformSettings key-value persistence)
-│   └── purchases/         # RevenueCatPurchasesRepositoryImpl & MockPurchasesRepositoryImpl
-└── presentation/          # COMPOSE MULTIPLATFORM UI (MVI)
-    ├── components/        # DiceView, EquipmentCardView, AnimatedHealthBar, IntentBadge
-    ├── combat/            # CombatScreen & CombatViewModel state resolution
-    ├── hero_select/       # HeroSelectScreen & Class Gating Paywalls
-    ├── paywall/           # PaywallBottomSheet (Subscriptions & Lifetime Cards)
-    └── navigation/        # AppNavigation router
+│   ├── designsystem/          # Neon cyber palette & glow brushes
+│   └── util/                  # MathUtils & fixed-step GameLoop
+├── domain/                    # PURE KOTLIN 2D PHYSICS ENGINE (0 UI imports)
+│   ├── model/                 # Player, Platform, Polarity, GameState, Entitlement
+│   ├── engine/                # PhysicsEngine (Gravity, Jumps, Camera Scroll), WorldGenerator
+│   └── repository/            # PurchasesRepository interface
+├── data/                      # DATA IMPLEMENTATIONS
+│   ├── local/                 # GameStateDataSource (Key-value settings persistence)
+│   └── purchases/             # RevenueCatPurchasesRepositoryImpl & MockPurchasesRepositoryImpl
+└── presentation/              # COMPOSE MULTIPLATFORM CANVAS & MVI UI
+    ├── canvas/                # GameCanvas (Custom DrawScope rendering)
+    ├── game/                  # GameScreen (60fps tick loop, HUD, touch controls)
+    ├── paywall/               # PaywallBottomSheet (Subscriptions & Lifetime Cards)
+    ├── skin_locker/           # AvatarSkinLockerScreen (Skin selection & VIP gating)
+    └── navigation/            # AppNavigation router
 ```
 
 ---
 
-## 🚀 Building & Running the Project
-
-### Prerequisites
-* **Android Studio Ladybug+** or **IntelliJ IDEA Ultimate**
-* **JDK 17+**
-* **Xcode 15+** (for iOS build)
-
-### Build & Run Commands
+## 🚀 Building & Running
 
 ```bash
-# Run unit test suite (100% passing domain engine tests)
+# Run unit test suite (100% passing physics engine tests)
 ./gradlew test
 
 # Assemble Android Debug APK
@@ -95,10 +90,7 @@ shared/src/commonMain/kotlin/com/dungeondice/
 ./gradlew :androidApp:installDebug
 ```
 
-### iOS App Setup
-Open `iosApp/iosApp.xcodeproj` in Xcode and run on any iOS Simulator or device.
-
 ---
 
 ## 📄 License & Credits
-Developed for the **RevenueCat Ship-a-thon 2026 Edition** using Kotlin Multiplatform & Jetpack Compose Multiplatform.
+Developed for the **RevenueCat Ship-a-thon 2026 Edition** using Kotlin Multiplatform & Compose Multiplatform Canvas.

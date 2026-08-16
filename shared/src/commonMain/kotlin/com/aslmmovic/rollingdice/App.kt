@@ -1,12 +1,12 @@
 package com.aslmmovic.rollingdice
 
 import androidx.compose.runtime.Composable
-import com.dungeondice.core.theme.DungeonTheme
-import com.dungeondice.presentation.navigation.AppNavigation
+import com.aerobounce.core.designsystem.NeonTheme
+import com.aerobounce.presentation.navigation.AppNavigation
 
 @Composable
 fun App() {
-    DungeonTheme {
+    NeonTheme {
         AppNavigation()
     }
 }
